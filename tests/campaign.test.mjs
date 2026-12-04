@@ -5,23 +5,24 @@ import {redistribute} from '../public/model.js';
 
 test('monthly source budgets, rotation and brand-specific CPMs are transcribed in full COP',()=>{
   const p=campaignDefaults();
-  assert.equal(p.months.jan.contexts.tarrito.budget,78203000);
-  assert.equal(p.months.feb.contexts.tarrito.budget,72583000);
-  assert.equal(p.months.jan.contexts.pads.budget,7916000);
-  assert.equal(p.months.feb.contexts.pads.budget,13473000);
-  assert.equal(p.months.jan.contexts.cuidaderm.budget,26481000);
-  assert.equal(p.months.feb.contexts.cuidaderm.budget,24600000);
+  assert.equal(p.months.jan.contexts.tarrito.budget,67245000);
+  assert.equal(p.months.feb.contexts.tarrito.budget,67245000);
+  assert.equal(p.months.jan.contexts.pads.budget,16611000);
+  assert.equal(p.months.feb.contexts.pads.budget,16611000);
+  assert.equal(p.months.jan.contexts.cuidaderm.budget,34271000);
+  assert.equal(p.months.feb.contexts.cuidaderm.budget,34271000);
   assert.deepEqual(p.months.jan.contexts.tarrito.channels.slice(0,3).map(x=>x.cpm),[942,1057,1565]);
   assert.deepEqual(p.months.feb.contexts.pads.channels.slice(0,3).map(x=>x.cpm),[859,1801,1950]);
   assert.deepEqual(p.months.jan.contexts.cuidaderm.channels.slice(0,3).map(x=>x.cpm),[913,807,1268]);
-  assert.deepEqual(discrepancies('cuidaderm'),{budget:51081000,units:31250,budgetDifference:21000,unitDifference:1});
+  assert.deepEqual(discrepancies('cuidaderm'),{budget:68542000,units:31250,budgetDifference:0,unitDifference:1});
+  assert.deepEqual(discrepancies('tarrito'),{budget:134490000,units:804668,budgetDifference:1000,unitDifference:-1});
 });
 test('month, brand and free model parameters are independent; a deliberately blank budget remains blank after reload',()=>{
   const p=campaignDefaults();p.months.jan.contexts.tarrito.budget=null;p.months.jan.contexts.tarrito.channels[0].cpm=2000;
   p.controls.jan.tarrito.cvr=3;p.controls.jan.tarrito.overlap=15;
   const loaded=sanitizeCampaign(JSON.parse(JSON.stringify(p)));
   assert.equal(loaded.months.jan.contexts.tarrito.budget,null);
-  assert.equal(loaded.months.feb.contexts.tarrito.budget,72583000);
+  assert.equal(loaded.months.feb.contexts.tarrito.budget,67245000);
   assert.equal(loaded.months.feb.contexts.tarrito.channels[0].cpm,942);
   assert.equal(loaded.controls.feb.tarrito.cvr,1);
   assert.equal(loaded.controls.jan.pads.cvr,1);
@@ -29,7 +30,7 @@ test('month, brand and free model parameters are independent; a deliberately bla
 });
 test('CPM delivery reconciles by channel and the monthly model never funds unbriefed Search or Display',()=>{
   const p=campaignDefaults(),r=periodResult(p,'tarrito','jan');
-  assert.ok(Math.abs(r.rows[0].impressions-(78203000*.45/942*1000))<.0001);
+  assert.ok(Math.abs(r.rows[0].impressions-(67245000*.45/942*1000))<.0001);
   assert.equal(r.rows[3].spend,0);assert.equal(r.rows[4].spend,0);
   const channels=campaignChannels(r);
   assert.equal(channels.length,3);
@@ -38,7 +39,7 @@ test('CPM delivery reconciles by channel and the monthly model never funds unbri
   assert.ok(channels.every(row=>Math.abs(row.frequency*row.reach-row.impressions)<.0001));
   for(const objective of ['balanced','reach','traffic']){
     const c=campaignObjective(r.config,objective,'tarrito','jan');
-    assert.equal(c.mix.reduce((a,b)=>a+b),100);assert.deepEqual(c.mix.slice(3),[0,0]);assert.equal(c.budget,78203000);
+    assert.equal(c.mix.reduce((a,b)=>a+b),100);assert.deepEqual(c.mix.slice(3),[0,0]);assert.equal(c.budget,67245000);
   }
   const one=redistribute([100,0,0],0,50).concat(0,0);assert.deepEqual(one,[50,25,25,0,0]);
 });
@@ -67,3 +68,5 @@ test('each monthly material proposal reconciles its final versions and contains 
     assert.ok(rows.every(r=>r.role&&r.format&&r.size&&r.duration&&r.kpi&&r.timing));
   }
 });
+
+test('migration updates old active monthly budgets and preserves saved scenarios',()=>{const p=campaignDefaults();p.version=1;p.months.jan.contexts.tarrito.budget=78203000;p.months.jan.saved.push({id:'old',name:'Antes',brand:'tarrito',created:'2026-11-23',config:{...p.months.jan.contexts.tarrito}});const q=sanitizeCampaign(p);assert.equal(q.months.jan.contexts.tarrito.budget,67245000);assert.equal(q.months.jan.saved[0].config.budget,78203000);});

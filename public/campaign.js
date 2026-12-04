@@ -5,15 +5,15 @@ export const PERIODS = {jan:{name:'Enero 2027',short:'Enero',days:31},feb:{name:
 // Values transcribed from the client's email. Investment was expressed in COP millions.
 // The monthly values are authoritative for this draft; discrepancies remain visible.
 export const BRIEF = {
-  tarrito:{cpm:[942,1057,1565],frequency:[6,10],reportedTotal:150786000,reportedUnits:1181473,
-    jan:{budget:78203000,units:666202,rotation:10,mix:[45,20,35,0,0],message:'Bienestar que acompaña el regreso a la rutina familiar.',reason:'YouTube desarrolla la historia de marca; Meta conecta con rutinas familiares y visitas; TikTok prueba momentos cotidianos. Se prioriza cobertura con una presión mensual de 6–10 impactos como hipótesis de trabajo.'},
-    feb:{budget:72583000,units:515271,rotation:8,mix:[50,20,30,0,0],message:'Sostener los pequeños hábitos de bienestar en familia.',reason:'Con menor inversión y meta de rotación que enero, Meta gana cinco puntos del mix. Se mantiene video para recordación y se renuevan mensajes para sostener el interés sin repetir una única pieza.'}},
-  cuidaderm:{cpm:[913,807,1268],frequency:[4,8],reportedTotal:51060000,reportedUnits:31249,
-    jan:{budget:26481000,units:17621,rotation:10,mix:[45,25,30,0,0],message:'Cuidado práctico en momentos reales: ejercicio, afeitado y depilación.',reason:'YouTube explica el producto y sus usos; Meta combina demostración y visitas; TikTok explora demostraciones nativas. La presión mensual de 4–8 impactos es una hipótesis para validar con las primeras entregas.'},
-    feb:{budget:24600000,units:13629,rotation:8,mix:[50,25,25,0,0],message:'Un cuidado que puedes integrar a tu día.',reason:'Se mueve cinco puntos de YouTube a Meta para reforzar visitas y consideración con los aprendizajes de enero. TikTok conserva su peso para contrastar usos y ganchos creativos.'}},
-  pads:{cpm:[859,1801,1950],frequency:[3,6],reportedTotal:21389000,reportedUnits:118080,
-    jan:{budget:7916000,units:48827,rotation:6,mix:[55,30,15,0,0],message:'Un básico suave para comenzar y cerrar tu rutina facial.',reason:'Meta concentra la inversión inicial por su CPM informado y la afinidad con rutinas. TikTok trabaja demostraciones; YouTube aporta una presencia acotada. Presión mensual propuesta: 3–6 impactos, sujeta a validación.'},
-    feb:{budget:13473000,units:69253,rotation:8,mix:[50,35,15,0,0],message:'Tu momento de cuidado, todos los días.',reason:'La mayor inversión acompaña el aumento de la meta de rotación. TikTok gana cinco puntos para ampliar pruebas de contenido; no se asume que sea el medio más barato. Meta mantiene la mitad de la inversión.'}}
+  tarrito:{cpm:[942,1057,1565],frequency:[6,10],reportedTotal:134489000,reportedUnits:804669,
+    jan:{budget:67245000,units:389723,rotation:6,mix:[45,20,35,0,0],message:'Bienestar que acompaña el regreso a la rutina familiar.',reason:'YouTube desarrolla la historia de marca; Meta conecta con rutinas familiares y visitas; TikTok prueba momentos cotidianos. Se prioriza cobertura con una presión mensual de 6–10 impactos como hipótesis de trabajo.'},
+    feb:{budget:67245000,units:414945,rotation:7,mix:[50,20,30,0,0],message:'Sostener los pequeños hábitos de bienestar en familia.',reason:'Con inversión estable y una mayor meta de rotación que enero, Meta gana cinco puntos del mix propuesto. Se mantiene video para recordación y se renuevan mensajes para sostener el interés sin repetir una única pieza.'}},
+  cuidaderm:{cpm:[913,807,1268],frequency:[4,8],reportedTotal:68542000,reportedUnits:31249,
+    jan:{budget:34271000,units:17621,rotation:10,mix:[45,25,30,0,0],message:'Cuidado práctico en momentos reales: ejercicio, afeitado y depilación.',reason:'YouTube explica el producto y sus usos; Meta combina demostración y visitas; TikTok explora demostraciones nativas. La presión mensual de 4–8 impactos es una hipótesis para validar con las primeras entregas.'},
+    feb:{budget:34271000,units:13629,rotation:8,mix:[50,25,25,0,0],message:'Un cuidado que puedes integrar a tu día.',reason:'Se mueve cinco puntos de YouTube a Meta para reforzar visitas y consideración con los aprendizajes de enero. TikTok conserva su peso para contrastar usos y ganchos creativos.'}},
+  pads:{cpm:[859,1801,1950],frequency:[3,6],reportedTotal:33222000,reportedUnits:115490,
+    jan:{budget:16611000,units:54990,rotation:6,mix:[55,30,15,0,0],message:'Un básico suave para comenzar y cerrar tu rutina facial.',reason:'Meta concentra la inversión inicial por su CPM informado y la afinidad con rutinas. TikTok trabaja demostraciones; YouTube aporta una presencia acotada. Presión mensual propuesta: 3–6 impactos, sujeta a validación.'},
+    feb:{budget:16611000,units:60500,rotation:7,mix:[50,35,15,0,0],message:'Tu momento de cuidado, todos los días.',reason:'Con inversión estable, la meta de rotación aumenta; se conserva el mix como hipótesis de optimización. TikTok gana cinco puntos para ampliar pruebas de contenido; no se asume que sea el medio más barato. Meta mantiene la mitad de la inversión.'}}
 };
 export const SOURCES = [
   ['Formatos de video de Google Ads','https://support.google.com/google-ads/answer/2375464?hl=en'],
@@ -26,7 +26,7 @@ export function cleanControls(raw={}) {
   return {cvr:nullable(raw.cvr,100),unitsPerOrder:finite(raw.unitsPerOrder,1,1,1000),overlap:nullable(raw.overlap,100)};
 }
 export function campaignDefaults() {
-  const result={version:1,months:{},controls:{}};
+  const result={version:2,months:{},controls:{}};
   for(const p of Object.keys(PERIODS)){
     result.months[p]=defaults(); result.controls[p]={};
     for(const b of BRAND_IDS){
@@ -39,11 +39,12 @@ export function campaignDefaults() {
   return result;
 }
 export function sanitizeCampaign(raw){
-  const result=campaignDefaults(); if(raw?.version!==1)return result;
+  const result=campaignDefaults(); if(![1,2].includes(raw?.version))return result;
   for(const p of Object.keys(PERIODS)){
     if(raw.months?.[p]?.version===2){
       result.months[p]=sanitizeState(raw.months[p]);
       for(const b of BRAND_IDS){
+        if(raw.version===1)result.months[p].contexts[b].budget=BRIEF[b][p].budget;
         result.months[p].contexts[b].mix=normalize(result.months[p].contexts[b].mix.slice(0,3)).concat(0,0);
       }
       result.months[p].saved.forEach(s=>{
