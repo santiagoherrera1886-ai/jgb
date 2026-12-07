@@ -34,7 +34,8 @@ El correo compartido el 23 de noviembre de 2026 alimenta seis escenarios indepen
 
 ## Contenido y funciones
 
-- Cuatro perfiles por marca, con afinidades, momentos, palabras clave, mensajes, ideas creativas, activación, exclusiones y KPI.
+- Tarrito Rojo: tres segmentos de negocio en Audiencias. Penetración 60% reúne no compradores y abandonadores; consumo 40% se dirige a compradores actuales. Incluye mensajes, piezas, activación, medición, filtros y exportación CSV. La distribución estratégica no modifica los presupuestos ni el mix de medios del simulador.
+- Pads y Cuidaderm: cuatro perfiles por marca, con afinidades, momentos, palabras clave, mensajes, ideas creativas, activación, exclusiones y KPI.
 - Plan enero–febrero: Meta, TikTok y YouTube. Simulación libre: también conserva Google Search y Display.
 - Presupuesto libre en COP, duración, universo editable y objetivos de alcance, tráfico o mezcla balanceada.
 - Mezcla de medios ajustable al 100%; solo distribuye la inversión de la marca activa.
