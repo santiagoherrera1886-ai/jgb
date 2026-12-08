@@ -47,7 +47,8 @@ test('BBs are independent from legacy sell-out and drive coverage, CVR and expor
 
 test('CPM negotiation threshold reproduces BB mathematically and flags reach constraints',()=>{
   const p=campaignDefaults(),r=periodResult(p,'tarrito','jan'),c=p.controls.jan.tarrito,s=buildingBlockPlan(r,'tarrito','jan',c);
-  assert.ok(s.reduction>12&&s.reduction<13);assert.ok(s.exceedsUniverse);
+  assert.ok(s.reduction>7&&s.reduction<8);assert.equal(s.exceedsUniverse,false);
+  assert.ok(buildingBlockPlan(periodResult(p,'tarrito','feb'),'tarrito','feb',p.controls.feb.tarrito).exceedsUniverse);
   const scaled=structuredClone(r.config),factor=s.requiredCpm/r.cpm;
   scaled.channels.slice(0,3).forEach(ch=>ch.cpm*=factor);
   const negotiated=project(p.months.jan,'tarrito',scaled),result=buildingBlockPlan(negotiated,'tarrito','jan',c);
@@ -65,21 +66,22 @@ test('legacy active scenarios get new defaults without overwriting custom budget
   const p=campaignDefaults();p.version=2;
   for(const period of ['jan','feb'])for(const brand of BRAND_IDS){
     const c=p.months[period].contexts[brand];c.days=period==='jan'?31:28;c.mix=[...PREVIOUS_MIX[brand][period],0,0];
+    c.channels.slice(0,3).forEach((ch,i)=>{ch.cpm=BRIEF[brand].referenceCpm[i];ch.frequency=[3.5,2.8,3][i];delete ch.adjustment});
     if(brand==='pads')c.channels[1].cpm=1801;
   }
   p.months.jan.contexts.tarrito.budget=70123456;
   p.controls.jan.tarrito.cvr=1.7;p.controls.jan.tarrito.overlap=15;
   p.months.jan.saved.push({id:'historical',name:'Previous plan',brand:'pads',config:structuredClone(p.months.jan.contexts.pads),planning:{cvr:2,unitsPerOrder:1,overlap:null}});
   const q=sanitizeCampaign(p);
-  assert.equal(q.version,3);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
+  assert.equal(q.version,4);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
   assert.equal(q.months.jan.contexts.pads.days,27);assert.equal(q.months.feb.contexts.pads.days,28);
-  assert.equal(q.months.jan.contexts.pads.channels[1].cpm,812);
+  assert.equal(q.months.jan.contexts.pads.channels[1].cpm,771.4);
   assert.deepEqual(q.months.jan.contexts.pads.mix,[45,45,10,0,0]);
   assert.deepEqual(q.months.feb.contexts.cuidaderm.mix,[40,40,20,0,0]);
   assert.equal(q.controls.jan.tarrito.cvr,1.7);assert.equal(q.controls.jan.tarrito.overlap,15);
   assert.equal(q.months.jan.saved[0].config.days,31);assert.equal(q.months.jan.saved[0].config.channels[1].cpm,1801);
   p.months.jan.contexts.pads.channels[1].cpm=950;p.months.jan.contexts.pads.mix=[60,30,10,0,0];
-  const custom=sanitizeCampaign(p);assert.equal(custom.months.jan.contexts.pads.channels[1].cpm,950);assert.deepEqual(custom.months.jan.contexts.pads.mix,[60,30,10,0,0]);
+  const custom=sanitizeCampaign(p);assert.equal(custom.months.jan.contexts.pads.channels[1].cpm,902.5);assert.deepEqual(custom.months.jan.contexts.pads.mix,[60,30,10,0,0]);
   assert.deepEqual(sanitizeCampaign(q),q);
 });
 
