@@ -14,28 +14,32 @@ Cambiar el presupuesto, los días, el universo, el objetivo, la mezcla o los cos
 
 ## Plan de enero y febrero de 2027
 
-El correo compartido el 23 de noviembre de 2026 alimenta seis escenarios independientes. El usuario confirmó usar los valores mensuales y señalar la diferencia de Cuidaderm.
+Los presupuestos mensuales proceden del ajuste comercial del 4 de diciembre de 2026. Los acuerdos del 8 de diciembre incorporan Building Blocks, dos audiencias y vigencia desde el 5 de enero.
 
-| Marca | Enero COP | Febrero COP | Rotación enero | Rotación febrero | CPM YouTube | CPM Meta | CPM TikTok |
+| Marca | Enero COP | Febrero COP | BB enero | BB febrero | CPM YouTube | CPM Meta | CPM TikTok |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tarrito Rojo | 78.203.000 | 72.583.000 | 666.202 | 515.271 | 1.565 | 942 | 1.057 |
-| Cuidaderm | 26.481.000 | 24.600.000 | 17.621 | 13.629 | 1.268 | 913 | 807 |
-| Pads | 7.916.000 | 13.473.000 | 48.827 | 69.253 | 1.950 | 859 | 1.801 |
+| Tarrito Rojo | 67.245.000 | 67.245.000 | 5.043 | 7.565 | 1.565 | 942 | 1.057 |
+| Pads Faciales | 16.611.000 | 16.611.000 | 2.509 | 2.509 | 1.950 | 859 | 812 |
+| Cuidaderm | 34.271.000 | 34.271.000 | 2.600 | 2.600 | 1.268 | 913 | 807 |
 
-- Cuidaderm suma **$51.081.000 y 31.250 unidades**; el correo reporta $51.060.000 y 31.249. La app conserva y explica ambas cifras.
-- Para Tarrito, la unidad comercial de la rotación queda por confirmar; cualquier equivalencia en unidades se marca como ilustrativa.
-- Los CPM son históricos informados, usados como referencia, no tarifas garantizadas.
-- El mix, bandas de frecuencia, universo, CTR, llegada a sesión, CVR y unidades por compra son hipótesis estratégicas. El CVR inicial de 1% es ilustrativo y se acompaña de sensibilidad de 0,5%, 1% y 2%.
-- Compras = sesiones × CVR; unidades = compras × unidades por compra. Se muestra la equivalencia con la meta total, sin afirmar atribución ni incremento. Checkout, conversión histórica y medición del retailer están pendientes de validación.
-- La distribución de rotación del brief no se usa como CVR ni como parte atribuible a pauta.
-- El control de solapamiento exige **menos de 15%**, inicia sin medición y se registra por marca y mes. Un 15% exacto exige revisión. No se promete deduplicación real entre plataformas.
-- Cuadro de materiales por marca y mes: 11 versiones finales propuestas, no 11 rodajes, con rol, formato, contenido, momento y KPI. Exportación CSV independiente.
-- Planes bajo `jgb-campaign-2027-v1`; simulación libre bajo su clave previa. URLs: `#marca/vista/jan`, `#marca/vista/feb`, `#marca/vista/free`.
+- Enero: 5–31 de enero de 2027, **27 días**. Febrero: 1–28 de febrero, **28 días**. El plan mensual fija estas vigencias; las duraciones libres se exploran en Simulación libre. La inversión diaria es presupuesto / días activos, con precisión completa y presentación redondeada.
+- BB y sell-out anterior se conservan como campos distintos. La equivalencia, brecha y CVR requerido usan BB. La comparación matemática no mide incremento o atribución de ventas.
+- Tarrito: frecuencia objetivo **8,28× en penetración y consumo**, mostrada separada de la frecuencia agregada del modelo. YouTube desarrolla mensajes con el Dr. Rojas para ambas audiencias.
+- Mix propuesto Meta/TikTok/YouTube: Pads **45/45/10**, Cuidaderm **40/40/20** en ambos meses. Se conserva la inversión mensual. Tarrito mantiene **45/20/35** en enero y **50/20/30** en febrero.
+- Pads y Cuidaderm conservan sus bandas previas como referencias por contrastar con la proyección enviada. Los universos no se amplían sin evidencia de plataforma.
+- El CPM combinado necesario para igualar el BB se calcula suponiendo un cambio proporcional de todos los CPM y conservando mix, CTR, llegada, CVR y unidades por compra. Es una sensibilidad para negociación, no una tarifa nueva confirmada. Se advierte si el alcance requerido a 8,28× supera el universo de Tarrito.
+- El CVR inicial de 1% es ilustrativo; sensibilidad de 0,5%, 1% y 2%. Checkout, conversión histórica, medición y Brand Lift quedan por validar cuando se disponga de sus fuentes.
+- Solapamiento máximo aceptado: **≤15%**, incluido el 15% exacto. La medición inicia pendiente. Este valor no se descuenta del alcance entre plataformas.
+- Materiales: **22 versiones finales por marca y mes**, 11 para cada audiencia (132 en el bimestre para las tres marcas). Cortes y adaptaciones pueden compartir rodaje; no representan 132 producciones.
+- Plan bajo `jgb-campaign-2027-v1`, revisión de datos 3. La migración corrige duración, CPM Pads y mixes anteriores sin sobrescribir presupuestos, tasas o mixes personalizados. Los escenarios guardados conservan sus snapshots; al cargarlos se aplica la vigencia mensual activa.
+- URLs: `#marca/vista/jan`, `#marca/vista/feb`, `#marca/vista/free`.
 
 ## Contenido y funciones
 
-- Tarrito Rojo: tres segmentos de negocio en Audiencias. Penetración 60% reúne no compradores y abandonadores; consumo 40% se dirige a compradores actuales. Incluye mensajes, piezas, activación, medición, filtros y exportación CSV. La distribución estratégica no modifica los presupuestos ni el mix de medios del simulador.
-- Pads y Cuidaderm: cuatro perfiles por marca, con afinidades, momentos, palabras clave, mensajes, ideas creativas, activación, exclusiones y KPI.
+- Dos audiencias por marca: **No compradores** y **Compradores actuales**, con creatividad, activación, filtros, detalles y CSV propios.
+- Tarrito: penetración 60% (no compradores, incluidos abandonadores fuera de ventana) y consumo 40% (compradores actuales). La asignación estratégica no altera el mix de medios ni acredita tamaños medidos.
+- Pads y Cuidaderm agrupan afinidades comunes dentro de los dos segmentos. Las asignaciones y tamaños por audiencia están por validar.
+- Los arquetipos del research de keywords se conservan como información creativa, sin presentarlos como públicos adicionales.
 - Plan enero–febrero: Meta, TikTok y YouTube. Simulación libre: también conserva Google Search y Display.
 - Presupuesto libre en COP, duración, universo editable y objetivos de alcance, tráfico o mezcla balanceada.
 - Mezcla de medios ajustable al 100%; solo distribuye la inversión de la marca activa.
@@ -79,4 +83,4 @@ Prudente: costos × 1,20, CTR × 0,80 y llegada × 0,90. Optimista: costos × 0,
 
 Configuraciones y escenarios se conservan en `localStorage`, bajo `jgb-audience-lab-v2`. No se activan campañas ni se transmite inversión a plataformas. El CSV incluye los parámetros y resultados de la marca activa. La metodología y los sitios oficiales están disponibles en la app. Créditos en `public/assets/SOURCES.md`.
 
-Las pruebas del plan mensual verifican transcripción de montos y CPM, independencia entre meses, conciliación, conversión separada del sell-out, tratamiento del 15% exacto, conservación de supuestos y cantidades de materiales.
+Las pruebas del plan mensual verifican fechas inclusivas, inversión diaria, BB separado de sell-out, sensibilidad de CPM, frecuencia objetivo, migración de configuraciones, dos audiencias, materiales y aceptación del 15% exacto.

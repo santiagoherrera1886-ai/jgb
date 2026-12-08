@@ -12,7 +12,7 @@ test('monthly source budgets, rotation and brand-specific CPMs are transcribed i
   assert.equal(p.months.jan.contexts.cuidaderm.budget,34271000);
   assert.equal(p.months.feb.contexts.cuidaderm.budget,34271000);
   assert.deepEqual(p.months.jan.contexts.tarrito.channels.slice(0,3).map(x=>x.cpm),[942,1057,1565]);
-  assert.deepEqual(p.months.feb.contexts.pads.channels.slice(0,3).map(x=>x.cpm),[859,1801,1950]);
+  assert.deepEqual(p.months.feb.contexts.pads.channels.slice(0,3).map(x=>x.cpm),[859,812,1950]);
   assert.deepEqual(p.months.jan.contexts.cuidaderm.channels.slice(0,3).map(x=>x.cpm),[913,807,1268]);
   assert.deepEqual(discrepancies('cuidaderm'),{budget:68542000,units:31250,budgetDifference:0,unitDifference:1});
   assert.deepEqual(discrepancies('tarrito'),{budget:134490000,units:804668,budgetDifference:1000,unitDifference:-1});
@@ -52,9 +52,9 @@ test('sales is a separate session conversion hypothesis, never the rotation shar
   assert.equal(salesProjection(r,{cvr:0,unitsPerOrder:1},50000).orders,0);
   assert.equal(salesProjection({...r,configured:false},{cvr:1,unitsPerOrder:1},50000).orders,null);
 });
-test('overlap is not assumed measured and 15 percent exactly fails the strict limit',()=>{
+test('overlap is not assumed measured and 15 percent exactly is accepted, without assuming a measured value',()=>{
   assert.equal(overlapStatus(null),'pending');assert.equal(overlapStatus(0),'within');
-  assert.equal(overlapStatus(14.99),'within');assert.equal(overlapStatus(15),'review');assert.equal(overlapStatus(100),'review');
+  assert.equal(overlapStatus(14.99),'within');assert.equal(overlapStatus(15),'within');assert.equal(overlapStatus(15.01),'review');assert.equal(overlapStatus(100),'review');
 });
 test('saved monthly scenarios retain conversion and overlap assumptions on reload',()=>{
   const p=campaignDefaults();p.months.jan.saved.push({id:'test',name:'Mes',brand:'pads',created:'2026-11-23',config:structuredClone(p.months.jan.contexts.pads),planning:{cvr:2,unitsPerOrder:2,overlap:null}});
@@ -63,7 +63,7 @@ test('saved monthly scenarios retain conversion and overlap assumptions on reloa
 });
 test('each monthly material proposal reconciles its final versions and contains the brand message',()=>{
   for(const b of Object.keys(BRIEF))for(const p of ['jan','feb']){
-    const rows=materials(b,p);assert.equal(rows.reduce((s,r)=>s+r.quantity,0),11);
+    const rows=materials(b,p);assert.equal(rows.reduce((s,r)=>s+r.quantity,0),22);
     assert.ok(rows.some(r=>r.content.includes(BRIEF[b][p].message)));
     assert.ok(rows.every(r=>r.role&&r.format&&r.size&&r.duration&&r.kpi&&r.timing));
   }
