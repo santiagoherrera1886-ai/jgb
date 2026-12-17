@@ -14,9 +14,9 @@ function previousPlan(){
   }
   return p;
 }
-test('all twelve non-Pads monthly platform rows apply CPM -5% and reported frequency +1.5 exactly',()=>{
+test('all six Cuidaderm monthly platform rows apply CPM -5% and reported frequency +1.5 exactly',()=>{
   const old=previousPlan(),next=campaignDefaults();
-  for(const month of ['jan','feb'])for(const brand of BRAND_IDS.filter(b=>b!=='pads')){
+  for(const month of ['jan','feb'])for(const brand of BRAND_IDS.filter(b=>b==='cuidaderm')){
     const before=periodResult(old,brand,month),after=periodResult(next,brand,month);
     const oldRows=campaignChannels(before),newRows=campaignChannels(after);
     for(const key of ['budget','days','mix','universe','scenario'])assert.deepEqual(after.config[key],before.config[key]);
@@ -56,27 +56,27 @@ test('revision 3 custom active scenarios migrate once and saved snapshots remain
 });
 test('blank, zero-funded and saturated scenarios stay finite and flag unattainable targets',()=>{
   for(const budget of [null,0]){
-    const p=previousPlan();p.months.jan.contexts.tarrito.budget=budget;
-    const migrated=sanitizeCampaign(p),r=periodResult(migrated,'tarrito','jan');
+    const p=previousPlan();p.months.jan.contexts.cuidaderm.budget=budget;
+    const migrated=sanitizeCampaign(p),r=periodResult(migrated,'cuidaderm','jan');
     assert.equal(r.config.budget,budget);assert.equal(r.impressions,0);assert.equal(r.reach,0);
-    assert.equal(r.config.channels[0].cpm,894.9);
-    assert.match(deliveryPanel(r,'tarrito'),/Sin pauta/);
+    assert.equal(r.config.channels[0].cpm,867.35);
+    assert.match(deliveryPanel(r,'cuidaderm'),/Sin pauta/);
   }
-  const p=previousPlan(),c=p.months.jan.contexts.tarrito;c.universe=1;c.mix=[100,0,0,0,0];
-  const r=project(null,'tarrito',adjustDelivery(c,'tarrito'));
+  const p=previousPlan(),c=p.months.jan.contexts.cuidaderm;c.universe=1;c.mix=[100,0,0,0,0];
+  const r=project(null,'cuidaderm',adjustDelivery(c,'cuidaderm'));
   assert.ok(Object.values(r).filter(x=>typeof x==='number').every(Number.isFinite));
   assert.ok(r.reach<=1);assert.equal(deliveryComparison(r)[0].aligned,false);
-  assert.match(deliveryPanel(r,'tarrito'),/Revisar supuestos del escenario/);
+  assert.match(deliveryPanel(r,'cuidaderm'),/Revisar supuestos del escenario/);
 });
 test('views and CSV expose precise costs, frequency references and qualified justification',()=>{
-  const p=campaignDefaults(),r=periodResult(p,'tarrito','jan'),rows=campaignCsvRows('tarrito','jan',p,r);
+  const p=campaignDefaults(),r=periodResult(p,'cuidaderm','jan'),rows=campaignCsvRows('cuidaderm','jan',p,r);
   const row=rows.find(x=>x[0]==='TikTok Ads'&&x.length===7);
-  assert.equal(row[1],1057);assert.equal(row[2],1004.15);assert.equal(row[3],1004.15);
+  assert.equal(row[1],807);assert.equal(row[2],766.65);assert.equal(row[3],766.65);
   close(row[5]-row[4],1.5);close(row[6],row[5]);
-  const panel=deliveryPanel(r,'tarrito');
-  assert.match(panel,/1.004,15/);assert.match(panel,/5,26%/);assert.match(panel,/meta de planeación por validar/);
+  const panel=deliveryPanel(r,'cuidaderm');
+  assert.match(panel,/766,65/);assert.match(panel,/5,26%/);assert.match(panel,/meta de planeación por validar/);
   assert.match(panel,/Frecuencia anterior/);assert.match(panel,/Frecuencia actual/);
-  assert.match(monthlyMediaTable('tarrito',p),/1.004,15/);
+  assert.match(monthlyMediaTable('cuidaderm',p),/766,65/);
   for(const brand of BRAND_IDS)for(const month of ['jan','feb']){
     const result=periodResult(p,brand,month);
     for(const html of [campaignSummary(brand,month,p,result,''),campaignMethod(brand,month)])assert.doesNotMatch(html,/NaN|undefined|Infinity/);

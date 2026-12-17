@@ -45,21 +45,22 @@ test('BBs are independent from legacy sell-out and drive coverage, CVR and expor
   }
 });
 
-test('CPM negotiation threshold reproduces BB mathematically and flags reach constraints',()=>{
-  const p=campaignDefaults(),r=periodResult(p,'tarrito','jan'),c=p.controls.jan.tarrito,s=buildingBlockPlan(r,'tarrito','jan',c);
-  assert.ok(s.reduction>7&&s.reduction<8);assert.equal(s.exceedsUniverse,false);
-  assert.ok(buildingBlockPlan(periodResult(p,'tarrito','feb'),'tarrito','feb',p.controls.feb.tarrito).exceedsUniverse);
+test('legacy Cuidaderm CPM threshold reproduces BB mathematically and flags reach constraints',()=>{
+  const p=campaignDefaults(),r=periodResult(p,'cuidaderm','jan'),c=p.controls.jan.cuidaderm,s=buildingBlockPlan(r,'cuidaderm','jan',c);
+  assert.ok(s.requiredCpm>0);
   const scaled=structuredClone(r.config),factor=s.requiredCpm/r.cpm;
   scaled.channels.slice(0,3).forEach(ch=>ch.cpm*=factor);
-  const negotiated=project(p.months.jan,'tarrito',scaled),result=buildingBlockPlan(negotiated,'tarrito','jan',c);
-  close(result.units,5043);close(result.coverage,100);
+  const negotiated=project(p.months.jan,'cuidaderm',scaled),result=buildingBlockPlan(negotiated,'cuidaderm','jan',c);
+  close(result.units,2600);close(result.coverage,100);
+  const constrained=project(p.months.jan,'cuidaderm',{...r.config,universe:1000});
+  assert.equal(buildingBlockPlan(constrained,'cuidaderm','jan',{cvr:.01,unitsPerOrder:1}).exceedsUniverse,true);
   for(const cvr of [0,null]){
-    const s0=buildingBlockPlan(r,'tarrito','jan',{cvr,unitsPerOrder:1});
+    const s0=buildingBlockPlan(r,'cuidaderm','jan',{cvr,unitsPerOrder:1});
     assert.equal(s0.requiredCpm,null);assert.equal(s0.reduction,null);
   }
-  const zero=periodResult({...p,months:{...p.months,jan:{...p.months.jan,contexts:{...p.months.jan.contexts,tarrito:{...r.config,budget:0}}}}},'tarrito','jan');
-  assert.equal(buildingBlockPlan(zero,'tarrito','jan',c).requiredCvr,null);
-  assert.match(pressurePanel(r,'tarrito'),/8,28× para penetración y consumo/);
+  const zero=project(p.months.jan,'cuidaderm',{...r.config,budget:0});
+  assert.equal(buildingBlockPlan(zero,'cuidaderm','jan',c).requiredCvr,null);
+  assert.match(pressurePanel(r,'cuidaderm'),/1,5 impactos/);
 });
 
 test('legacy active scenarios get new defaults without overwriting custom budgets, rates or snapshots',()=>{
@@ -73,7 +74,7 @@ test('legacy active scenarios get new defaults without overwriting custom budget
   p.controls.jan.tarrito.cvr=1.7;p.controls.jan.tarrito.overlap=15;
   p.months.jan.saved.push({id:'historical',name:'Previous plan',brand:'pads',config:structuredClone(p.months.jan.contexts.pads),planning:{cvr:2,unitsPerOrder:1,overlap:null}});
   const q=sanitizeCampaign(p);
-  assert.equal(q.version,5);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
+  assert.equal(q.version,6);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
   assert.equal(q.months.jan.contexts.pads.days,27);assert.equal(q.months.feb.contexts.pads.days,28);
   assert.equal(q.months.jan.contexts.pads.channels[1].cpm,771);
   assert.deepEqual(q.months.jan.contexts.pads.mix,[42.5,42.5,15,0,0]);
