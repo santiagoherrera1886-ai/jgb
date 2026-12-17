@@ -73,15 +73,15 @@ test('legacy active scenarios get new defaults without overwriting custom budget
   p.controls.jan.tarrito.cvr=1.7;p.controls.jan.tarrito.overlap=15;
   p.months.jan.saved.push({id:'historical',name:'Previous plan',brand:'pads',config:structuredClone(p.months.jan.contexts.pads),planning:{cvr:2,unitsPerOrder:1,overlap:null}});
   const q=sanitizeCampaign(p);
-  assert.equal(q.version,4);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
+  assert.equal(q.version,5);assert.equal(q.months.jan.contexts.tarrito.budget,70123456);
   assert.equal(q.months.jan.contexts.pads.days,27);assert.equal(q.months.feb.contexts.pads.days,28);
-  assert.equal(q.months.jan.contexts.pads.channels[1].cpm,771.4);
-  assert.deepEqual(q.months.jan.contexts.pads.mix,[45,45,10,0,0]);
+  assert.equal(q.months.jan.contexts.pads.channels[1].cpm,771);
+  assert.deepEqual(q.months.jan.contexts.pads.mix,[42.5,42.5,15,0,0]);
   assert.deepEqual(q.months.feb.contexts.cuidaderm.mix,[40,40,20,0,0]);
   assert.equal(q.controls.jan.tarrito.cvr,1.7);assert.equal(q.controls.jan.tarrito.overlap,15);
   assert.equal(q.months.jan.saved[0].config.days,31);assert.equal(q.months.jan.saved[0].config.channels[1].cpm,1801);
   p.months.jan.contexts.pads.channels[1].cpm=950;p.months.jan.contexts.pads.mix=[60,30,10,0,0];
-  const custom=sanitizeCampaign(p);assert.equal(custom.months.jan.contexts.pads.channels[1].cpm,902.5);assert.deepEqual(custom.months.jan.contexts.pads.mix,[60,30,10,0,0]);
+  const custom=sanitizeCampaign(p);assert.equal(custom.months.jan.contexts.pads.channels[1].cpm,771);assert.deepEqual(custom.months.jan.contexts.pads.mix,[42.5,42.5,15,0,0]);
   assert.deepEqual(sanitizeCampaign(q),q);
 });
 
@@ -95,7 +95,7 @@ test('each brand exposes two purchase audiences with distinct creative and consi
     assert.equal(audienceRows(brand,segments).filter(row=>segments.some(s=>row[0]===s.name)).length,2);
     for(const period of ['jan','feb']){
       const rows=materials(brand,period);assert.equal(rows.reduce((sum,row)=>sum+row.quantity,0),22);
-      for(const s of segments)assert.equal(rows.filter(row=>row.audience===s.name).reduce((sum,row)=>sum+row.quantity,0),11);
+      for(const s of segments)assert.equal(rows.filter(row=>row.audience===s.name).reduce((sum,row)=>sum+row.quantity,0),brand==='pads'?(s.name==='No compradores'?15:7):11);
       assert.ok(rows.some(row=>row.timing.includes(period==='jan'?'5 de enero':'1 de febrero')));
       if(brand==='tarrito')assert.ok(rows.filter(row=>row.medium==='YouTube').every(row=>row.content.includes('Dr. Rojas')));
     }
@@ -105,3 +105,4 @@ test('each brand exposes two purchase audiences with distinct creative and consi
   assert.match(overlapOutput(15.1),/Supera el máximo/);
   assert.match(overlapOutput(null),/Pendiente de medición/);
 });
+

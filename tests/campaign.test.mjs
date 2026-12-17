@@ -12,7 +12,7 @@ test('monthly source budgets, rotation and CPM efficiency targets preserve the o
   assert.equal(p.months.jan.contexts.cuidaderm.budget,34271000);
   assert.equal(p.months.feb.contexts.cuidaderm.budget,34271000);
   assert.deepEqual(p.months.jan.contexts.tarrito.channels.slice(0,3).map(x=>x.cpm),[894.9,1004.15,1486.75]);
-  assert.deepEqual(p.months.feb.contexts.pads.channels.slice(0,3).map(x=>x.cpm),[816.05,771.4,1852.5]);
+  assert.deepEqual(p.months.feb.contexts.pads.channels.slice(0,3).map(x=>x.cpm),[816,771,1650]);
   assert.deepEqual(p.months.jan.contexts.cuidaderm.channels.slice(0,3).map(x=>x.cpm),[867.35,766.65,1204.6]);
   assert.deepEqual(discrepancies('cuidaderm'),{budget:68542000,units:31250,budgetDifference:0,unitDifference:1});
   assert.deepEqual(discrepancies('tarrito'),{budget:134490000,units:804668,budgetDifference:1000,unitDifference:-1});
@@ -70,3 +70,4 @@ test('each monthly material proposal reconciles its final versions and contains 
 });
 
 test('migration updates old active monthly budgets and preserves saved scenarios',()=>{const p=campaignDefaults();p.version=1;p.months.jan.contexts.tarrito.budget=78203000;p.months.jan.saved.push({id:'old',name:'Antes',brand:'tarrito',created:'2026-11-23',config:{...p.months.jan.contexts.tarrito}});const q=sanitizeCampaign(p);assert.equal(q.months.jan.contexts.tarrito.budget,67245000);assert.equal(q.months.jan.saved[0].config.budget,78203000);});
+

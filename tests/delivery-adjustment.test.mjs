@@ -14,9 +14,9 @@ function previousPlan(){
   }
   return p;
 }
-test('all eighteen monthly platform rows apply CPM -5% and reported frequency +1.5 exactly',()=>{
+test('all twelve non-Pads monthly platform rows apply CPM -5% and reported frequency +1.5 exactly',()=>{
   const old=previousPlan(),next=campaignDefaults();
-  for(const month of ['jan','feb'])for(const brand of BRAND_IDS){
+  for(const month of ['jan','feb'])for(const brand of BRAND_IDS.filter(b=>b!=='pads')){
     const before=periodResult(old,brand,month),after=periodResult(next,brand,month);
     const oldRows=campaignChannels(before),newRows=campaignChannels(after);
     for(const key of ['budget','days','mix','universe','scenario'])assert.deepEqual(after.config[key],before.config[key]);
@@ -39,20 +39,20 @@ test('all eighteen monthly platform rows apply CPM -5% and reported frequency +1
   assert.equal(defaults().contexts.tarrito.channels[0].frequency,2.6);
 });
 test('revision 3 custom active scenarios migrate once and saved snapshots remain historical',()=>{
-  const old=previousPlan(),c=old.months.jan.contexts.pads;
+  const old=previousPlan(),c=old.months.jan.contexts.cuidaderm;
   Object.assign(c,{budget:19950000,mix:[50,35,15,0,0],universe:4500000,scenario:'prudent'});
   c.channels[1].cpm=950;c.channels[0].ctr=1.72;c.channels[2].arrival=69;
-  old.controls.jan.pads={cvr:2,unitsPerOrder:2,overlap:15};
-  old.months.jan.saved=[{id:'previous',name:'Antes',brand:'pads',created:'2026-12-08',config:structuredClone(c)}];
-  const before=periodResult(old,'pads','jan'),p=sanitizeCampaign(old),after=periodResult(p,'pads','jan');
+  old.controls.jan.cuidaderm={cvr:2,unitsPerOrder:2,overlap:15};
+  old.months.jan.saved=[{id:'previous',name:'Antes',brand:'cuidaderm',created:'2026-12-08',config:structuredClone(c)}];
+  const before=periodResult(old,'cuidaderm','jan'),p=sanitizeCampaign(old),after=periodResult(p,'cuidaderm','jan');
   close(after.config.channels[1].cpm,902.5);
   for(let i=0;i<3;i++)close(campaignChannels(after)[i].frequency,campaignChannels(before)[i].frequency+1.5);
   for(const key of ['budget','mix','universe','scenario'])assert.deepEqual(after.config[key],before.config[key]);
-  assert.deepEqual(p.controls.jan.pads,old.controls.jan.pads);
+  assert.deepEqual(p.controls.jan.cuidaderm,old.controls.jan.cuidaderm);
   assert.deepEqual(p.months.jan.saved[0].config,c);
   assert.deepEqual(sanitizeCampaign(JSON.parse(JSON.stringify(p))),p);
-  p.months.jan.contexts.pads.channels[1].cpm=850;
-  assert.equal(sanitizeCampaign(p).months.jan.contexts.pads.channels[1].cpm,850);
+  p.months.jan.contexts.cuidaderm.channels[1].cpm=850;
+  assert.equal(sanitizeCampaign(p).months.jan.contexts.cuidaderm.channels[1].cpm,850);
 });
 test('blank, zero-funded and saturated scenarios stay finite and flag unattainable targets',()=>{
   for(const budget of [null,0]){
@@ -69,16 +69,17 @@ test('blank, zero-funded and saturated scenarios stay finite and flag unattainab
   assert.match(deliveryPanel(r,'tarrito'),/Revisar supuestos del escenario/);
 });
 test('views and CSV expose precise costs, frequency references and qualified justification',()=>{
-  const p=campaignDefaults(),r=periodResult(p,'pads','jan'),rows=campaignCsvRows('pads','jan',p,r);
+  const p=campaignDefaults(),r=periodResult(p,'tarrito','jan'),rows=campaignCsvRows('tarrito','jan',p,r);
   const row=rows.find(x=>x[0]==='TikTok Ads'&&x.length===7);
-  assert.equal(row[1],812);assert.equal(row[2],771.4);assert.equal(row[3],771.4);
+  assert.equal(row[1],1057);assert.equal(row[2],1004.15);assert.equal(row[3],1004.15);
   close(row[5]-row[4],1.5);close(row[6],row[5]);
-  const panel=deliveryPanel(r,'pads');
-  assert.match(panel,/771,40/);assert.match(panel,/5,26%/);assert.match(panel,/meta de planeación por validar/);
+  const panel=deliveryPanel(r,'tarrito');
+  assert.match(panel,/1.004,15/);assert.match(panel,/5,26%/);assert.match(panel,/meta de planeación por validar/);
   assert.match(panel,/Frecuencia anterior/);assert.match(panel,/Frecuencia actual/);
-  assert.match(monthlyMediaTable('pads',p),/771,40/);
+  assert.match(monthlyMediaTable('tarrito',p),/1.004,15/);
   for(const brand of BRAND_IDS)for(const month of ['jan','feb']){
     const result=periodResult(p,brand,month);
     for(const html of [campaignSummary(brand,month,p,result,''),campaignMethod(brand,month)])assert.doesNotMatch(html,/NaN|undefined|Infinity/);
   }
 });
+

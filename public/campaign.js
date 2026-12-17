@@ -1,7 +1,8 @@
+import {padsConfig,PADS_2027} from './pads-plan.js?v=10';
 import {BRAND_IDS} from './data.js';
-import {defaults, sanitizeState, normalize, project, finite} from './model.js?v=9';
+import {defaults, sanitizeState, normalize, project, finite} from './model.js?v=10';
 
-export const PLAN_REVISION = 4;
+export const PLAN_REVISION = 5;
 export const CPM_FACTOR = .95;
 export const FREQUENCY_INCREMENT = 1.5;
 export const PERIODS = {
@@ -14,9 +15,9 @@ export const BRIEF = {
   tarrito:{referenceCpm:[942,1057,1565],cpm:[894.90,1004.15,1486.75],frequency:[6,10],previousTargetFrequency:8.28,reportedTotal:134489000,reportedUnits:804669,
     jan:{budget:67245000,units:389723,buildingBlocks:5043,rotation:6,mix:[45,20,35,0,0],message:'Conocer la marca. Construir el hábito.',reason:'YouTube desarrolla la explicación con el Dr. Rojas y versiones distintas para no compradores y compradores. Meta facilita descubrimiento y recompra; TikTok aporta demostraciones cotidianas. Se plantea +1,5 impactos por persona en cada plataforma frente al plan anterior, con el mismo criterio para las dos audiencias. Los CPM incluyen una meta de eficiencia de 5%, por validar durante la entrega.'},
     feb:{budget:67245000,units:414945,buildingBlocks:7565,rotation:7,mix:[50,20,30,0,0],message:'Sostener la presencia y acompañar la recompra.',reason:'YouTube mantiene al Dr. Rojas como eje explicativo, con cortes para reforzar el mensaje. Meta trabaja continuidad y elección; TikTok renueva situaciones de uso. El aumento del BB requiere revisar eficiencia y conversión: el presupuesto mensual se conserva y cada medio plantea +1,5 impactos por persona frente a su referencia anterior.'}},
-  pads:{referenceCpm:[859,812,1950],cpm:[816.05,771.40,1852.50],frequency:[3,6],previousTargetFrequency:null,reportedTotal:33222000,reportedUnits:115490,
-    jan:{budget:16611000,units:54990,buildingBlocks:2509,rotation:6,mix:[45,45,10,0,0],message:'Un básico suave, presente en tu rutina facial.',reason:'Propuesta: TikTok sube a 45% con CPM objetivo de $771,40 (referencia: $812; eficiencia planteada: 5%) para reforzar presencia mediante demostraciones y creadores de skincare. Meta conserva 45% para alcance y continuidad; YouTube aporta 10% de explicación. La presión competitiva frente a Pomys se trabaja con repetición y renovación creativa; no se presume una ventaja sin datos comparables.'},
-    feb:{budget:16611000,units:60500,buildingBlocks:2509,rotation:7,mix:[45,45,10,0,0],message:'Tu rutina continúa. Tus pads también.',reason:'Se propone sostener TikTok y Meta en 45% cada uno y YouTube en 10%. Renovar ganchos y mensajes entre actuales y no compradores, conservando el presupuesto mensual. Cada plataforma plantea +1,5 impactos por persona frente al plan anterior. Validar el CPM objetivo y la presión efectiva con los primeros datos de entrega.'}},
+  pads:{referenceCpm:[859,812,1950],cpm:[816,771,1650],frequency:[3,6],previousTargetFrequency:null,reportedTotal:33222000,reportedUnits:115490,
+    jan:{budget:16611000,units:54990,buildingBlocks:2509,rotation:6,mix:[42.5,42.5,15,0,0],message:'Momento íntimo de la piel y rutina de limpieza.',reason:'Reactivación: 80% Ampliamos y 20% Continuamos; Meta 42,5%, TikTok 42,5% y YouTube 15%. Meta combina estáticos y video; TikTok prioriza creadores y YouTube tutoriales, rutinas y expertos. Frecuencia objetivo 3 impactos semanales por audiencia; validar calidad, alcance y entrega.'},
+    feb:{budget:16611000,units:60500,buildingBlocks:2509,rotation:7,mix:[42.5,42.5,15,0,0],message:'Momento íntimo de la piel y rutina de limpieza.',reason:'Continuidad de la reactivación: 80/20 por audiencia, mismo mix y CPM de referencia cliente. Rotar piezas según fatiga y visualizaciones; no se mueve inversión entre meses.'}},
   cuidaderm:{referenceCpm:[913,807,1268],cpm:[867.35,766.65,1204.60],frequency:[4,8],previousTargetFrequency:null,reportedTotal:68542000,reportedUnits:31249,
     jan:{budget:34271000,units:17621,buildingBlocks:2600,rotation:10,mix:[40,40,20,0,0],message:'Un paso práctico en tu rutina de cuidado.',reason:'Propuesta: TikTok sube a 40% con contenido nativo de skincare y demostraciones del formato spray. Meta recibe 40% para consideración y continuidad; YouTube mantiene 20% para explicar el producto. Dos audiencias permiten diferenciar descubrimiento y hábito sin fragmentar la inversión en cuatro perfiles.'},
     feb:{budget:34271000,units:13629,buildingBlocks:2600,rotation:8,mix:[40,40,20,0,0],message:'Cuidado cotidiano que acompaña tu día.',reason:'Se propone mantener TikTok y Meta en 40% cada uno y YouTube en 20%, renovando los momentos de cuidado y los mensajes por audiencia. La frecuencia por plataforma aumenta 1,5 impactos frente a su referencia anterior y el CPM objetivo baja 5%; ambos se validan con la entrega. El universo permanece como hipótesis editable.'}}
@@ -57,14 +58,14 @@ export function campaignDefaults() {
       const brief=BRIEF[b][p],c=result.months[p].contexts[b];
       Object.assign(c,{budget:brief.budget,days:PERIODS[p].days,mix:[...brief.mix]});
       c.channels.slice(0,3).forEach((ch,i)=>{ch.cpm=BRIEF[b].referenceCpm[i];ch.frequency=[3.5,2.8,3][i]});
-      result.months[p].contexts[b]=adjustDelivery(c,b);
+      result.months[p].contexts[b]=b==='pads'?padsConfig(c):adjustDelivery(c,b);
       result.controls[p][b]={cvr:1,unitsPerOrder:1,overlap:null};
     }
   }
   return result;
 }
 export function sanitizeCampaign(raw){
-  const result=campaignDefaults();if(![1,2,3,PLAN_REVISION].includes(raw?.version))return result;
+  const result=campaignDefaults();if(![1,2,3,4,PLAN_REVISION].includes(raw?.version))return result;
   for(const p of Object.keys(PERIODS)){
     if(raw.months?.[p]?.version===2){
       result.months[p]=sanitizeState(raw.months[p]);
@@ -78,7 +79,8 @@ export function sanitizeCampaign(raw){
           if(c.mix.slice(0,3).every((v,i)=>Math.abs(v-old[i])<1e-6)&&c.mix.slice(3).every(v=>v===0))c.mix=[...BRIEF[b][p].mix];
         }
         c.mix=normalize(c.mix.slice(0,3)).concat(0,0);
-        if(raw.version<4)result.months[p].contexts[b]=adjustDelivery(c,b);
+        if(b==='pads'&&(raw.version<5||!c.padsPlan))result.months[p].contexts[b]=padsConfig(c);
+        else if(raw.version<4)result.months[p].contexts[b]=adjustDelivery(c,b);
       }
       // Saved scenarios remain historical snapshots. Loading one uses the active flight dates.
       result.months[p].saved.forEach(s=>{
@@ -115,7 +117,7 @@ export function buildingBlockPlan(result,brand,period,controls){
 }
 export function overlapStatus(value){return value===null||value===undefined||!Number.isFinite(Number(value))?'pending':Number(value)>=0&&Number(value)<=15?'within':'review'}
 export function periodResult(plan,brand,period){return project(plan.months[period],brand,{...plan.months[period].contexts[brand],days:PERIODS[period].days})}
-export function campaignChannels(result){return result.rows.slice(0,3).map(row=>{const reach=result.universe*-Math.expm1(-row.contacts/result.universe);return {...row,reach,frequency:reach?row.impressions/reach:0}})}
+export function campaignChannels(result){if(result.pads)return result.pads.media;return result.rows.slice(0,3).map(row=>{const reach=result.universe*-Math.expm1(-row.contacts/result.universe);return {...row,reach,frequency:reach?row.impressions/reach:0}})}
 export function deliveryComparison(result){return campaignChannels(result).map((row,i)=>{
   const p=result.config.channels[i],a=p.adjustment;
   return {...row,baseCpm:p.cpm,referenceCpm:a?.cpmBefore??null,targetCpm:a?Math.max(1,Number((a.cpmBefore*CPM_FACTOR).toPrecision(15))):null,
@@ -129,16 +131,22 @@ export function discrepancies(brand){
 export function mediaRoles(brand){return [
   {name:'YouTube',role:brand==='tarrito'?'Dr. Rojas: explicación y recordación':'Explicación del producto',copy:brand==='tarrito'?'No compradores: presentación, preparación y razones de elección. Compradores: hábito y reposición. Video principal y cortes breves con mensajes aprobados.':'Explicar el uso con una demostración clara y cortes breves. Adaptar el mensaje a primera compra o continuidad.',kpi:'Alcance, frecuencia y visualización.'},
   {name:'Meta',role:'Afinidad y continuidad',copy:'Prospección para no compradores; mensajes de uso y reposición para compradores identificados. Diferenciar piezas y exclusiones.',kpi:'Alcance, frecuencia, clics de enlace y sesiones.'},
-  {name:'TikTok',role:brand==='tarrito'?'Rutinas y demostraciones':'Skincare y demostraciones nativas',copy:brand==='pads'?'CPM objetivo: $771,40, frente a la referencia de $812 (−5%). Rutinas de limpieza, desmaquillado y reposición con aperturas distintas; reforzar presencia competitiva frente a Pomys sin asumir su inversión o frecuencia.':brand==='cuidaderm'?'Creadores y rutinas de skincare: mostrar el formato spray y usos aprobados. Primera explicación para no compradores; integración cotidiana para actuales.':'Momentos familiares, preparación y hábitos cotidianos con versiones para descubrimiento y continuidad.',kpi:'Alcance, frecuencia, retención de video y sesiones.'}
+  {name:'TikTok',role:brand==='tarrito'?'Rutinas y demostraciones':'Skincare y demostraciones nativas',copy:brand==='pads'?'CPM de planeación: $771 según cliente. Rutinas de limpieza, desmaquillado y reposición con aperturas distintas; reforzar presencia competitiva frente a Pomys sin asumir su inversión o frecuencia.':brand==='cuidaderm'?'Creadores y rutinas de skincare: mostrar el formato spray y usos aprobados. Primera explicación para no compradores; integración cotidiana para actuales.':'Momentos familiares, preparación y hábitos cotidianos con versiones para descubrimiento y continuidad.',kpi:'Alcance, frecuencia, retención de video y sesiones.'}
 ]}
 export function materials(brand,period){
   const theme=BRIEF[brand][period].message,start=period==='jan'?'Desde el 5 de enero':'Desde el 1 de febrero',refresh=period==='jan'?'18–24 de enero':'15–21 de febrero';
   const audiences=[{name:'No compradores',task:brand==='tarrito'?'Dr. Rojas presenta el producto y su preparación; explicar razones de elección aprobadas.':brand==='pads'?'Demostrar limpieza y desmaquillado, textura del algodón y dónde encontrar el producto.':'Presentar el formato spray y su integración al skincare con usos aprobados.'},{name:'Compradores actuales',task:brand==='tarrito'?'Dr. Rojas refuerza hábito, preparación y reposición con mensajes aprobados.':brand==='pads'?'Mostrar continuidad de la rutina, usos habituales y reposición de pads.':'Mostrar continuidad de cuidado, momentos de uso y reposición.'}];
-  return audiences.flatMap(a=>[
+  const rows=audiences.flatMap(a=>[
     {audience:a.name,medium:'YouTube',role:brand==='tarrito'?'Explicación con Dr. Rojas':'Explicar y construir recordación',format:'In-stream',size:'16:9 · 1920 × 1080',duration:'15–30 s',quantity:1,content:theme+' '+a.task,kpi:'Alcance, frecuencia y visualización',timing:start},
     {audience:a.name,medium:'YouTube',role:'Reforzar una idea',format:'Bumper',size:'16:9 · 1920 × 1080',duration:'6 s',quantity:2,content:'Dos cortes del mensaje de '+a.name.toLowerCase()+'. '+a.task,kpi:'Alcance y frecuencia',timing:refresh},
     {audience:a.name,medium:'Meta',role:'Afinidad y visitas al destino',format:'Reels / Stories',size:'9:16 · 1080 × 1920',duration:'15–30 s',quantity:3,content:theme+' '+a.task+' Tres aperturas y CTA al destino.',kpi:'Alcance, frecuencia, CTR y sesiones',timing:start+'; renovación '+refresh},
     {audience:a.name,medium:'Meta',role:'Explicar el uso y facilitar la elección',format:'Feed estático',size:'4:5 · 1080 × 1350',duration:'Imagen',quantity:2,content:a.task+' Una pieza de uso y una de producto / presentación.',kpi:'Alcance, clics y visitas a producto',timing:start+'; renovación '+refresh},
     {audience:a.name,medium:'TikTok',role:brand==='tarrito'?'Descubrimiento y rutina':'Skincare nativo',format:'In-Feed; Spark si hay autorización',size:'9:16 · 1080 × 1920',duration:'15–30 s',quantity:3,content:theme+' '+a.task+' Tres ganchos nativos con demostración y subtítulos; adaptar el guion al creador.',kpi:'Alcance, frecuencia, retención y sesiones',timing:start+'; renovación '+refresh}
   ]);
+  if(brand==='pads'){
+    const quantities=[[1,2,3,5,4],[1,1,2,1,2]];
+    rows.forEach((r,i)=>{const group=Math.floor(i/5);r.quantity=quantities[group][i%5];r.content=theme+' Suavidad transversal. '+(group===0?'Momento íntimo de la piel: expertos, creadores y alianzas.':'Rutina de limpieza: tutoriales, rutinas y beauty hacks.');});
+  }
+  return rows;
 }
+
